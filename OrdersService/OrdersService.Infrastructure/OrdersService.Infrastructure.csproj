@@ -22,6 +22,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\Common\Common.csproj" />
       <ProjectReference Include="..\OrdersService.Domain\OrdersService.Domain.csproj" />
+      <ProjectReference Include="..\OrdersService.UseCases\OrdersService.UseCases.csproj" />
     </ItemGroup>
 
 </Project>

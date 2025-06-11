@@ -14,6 +14,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		compose.yaml = compose.yaml
 		PaymentsService.Dockerfile = PaymentsService.Dockerfile
+		OrdersService.Dockerfile = OrdersService.Dockerfile
 		.dockerignore = .dockerignore
 	EndProjectSection
 EndProject
@@ -26,6 +27,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdersService.Domain", "OrdersService\OrdersService.Domain\OrdersService.Domain.csproj", "{F41935DB-4E8A-41B0-9731-723EACA6FA10}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{6EB268A8-45D6-4F91-85BB-35AEE4AF09F4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdersService.Web", "OrdersService\OrdersService.Web\OrdersService.Web.csproj", "{743B636C-A097-4559-A5CC-4CCEAD893DF0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -40,6 +43,7 @@ Global
 		{434A239D-434A-4877-8800-9CEB51B8A41A} = {D044703D-2B84-4F77-8312-46E89DA3ED7A}
 		{7D95FC50-F7BD-415C-B9E4-0EE7C4EF1CFC} = {D044703D-2B84-4F77-8312-46E89DA3ED7A}
 		{F41935DB-4E8A-41B0-9731-723EACA6FA10} = {D044703D-2B84-4F77-8312-46E89DA3ED7A}
+		{743B636C-A097-4559-A5CC-4CCEAD893DF0} = {D044703D-2B84-4F77-8312-46E89DA3ED7A}
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{1DC23CE4-EECE-4A2B-AD29-C37F6D46F740}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -74,5 +78,9 @@ Global
 		{6EB268A8-45D6-4F91-85BB-35AEE4AF09F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6EB268A8-45D6-4F91-85BB-35AEE4AF09F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6EB268A8-45D6-4F91-85BB-35AEE4AF09F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

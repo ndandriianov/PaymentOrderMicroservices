@@ -5,6 +5,7 @@ COPY ["PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj", "P
 COPY ["PaymentsService/PaymentsService.Infrastructure/PaymentsService.Infrastructure.csproj", "PaymentsService/PaymentsService.Infrastructure/"]
 COPY ["PaymentsService/PaymentsService.UseCases/PaymentsService.UseCases.csproj", "PaymentsService/PaymentsService.UseCases/"]
 COPY ["PaymentsService/PaymentsService.Web/PaymentsService.Web.csproj", "PaymentsService/PaymentsService.Web/"]
+COPY ["Common/Common.csproj", "Common/"]
 
 
 
