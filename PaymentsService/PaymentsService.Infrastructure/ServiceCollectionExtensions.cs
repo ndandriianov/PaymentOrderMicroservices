@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         });
         
         services.AddHostedService<DatabaseMigrator>();
+        services.AddHostedService<RequestProcessingService>();
 
         services.AddScoped<IAccountsRepository, AccountsRepository>();
 

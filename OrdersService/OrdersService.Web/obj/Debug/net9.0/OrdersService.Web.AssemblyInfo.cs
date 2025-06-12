@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("OrdersService.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7e9027fb698eb53778d3fff095b9ba9a0cc84e0c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+62aaefcf2e395a2369e64a4af70e4e3f08a9ea18")]
 [assembly: System.Reflection.AssemblyProductAttribute("OrdersService.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("OrdersService.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,4 +1,4 @@
-namespace OrdersService.Domain;
+namespace Common;
 
 public enum OrderStatus
 {

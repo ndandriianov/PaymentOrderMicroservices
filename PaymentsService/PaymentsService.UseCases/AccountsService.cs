@@ -8,7 +8,7 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
     public async Task CreateAccountAsync(int id)
     {
         var scope = serviceScopeFactory.CreateScope();
-        var accountsRepository = scope.ServiceProvider.GetService<IAccountsRepository>();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         await accountsRepository.AddAsync(new Account(id));
     }
@@ -16,15 +16,23 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
     public async Task<bool> ReplenishAccountAsync(int id, uint amount)
     {
         var scope = serviceScopeFactory.CreateScope();
-        var accountsRepository = scope.ServiceProvider.GetService<IAccountsRepository>();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         return await accountsRepository.ReplenishAsync(id, amount);
+    }
+
+    public async Task<bool> WithdrawAccountAsync(int id, uint amount)
+    {
+        var scope = serviceScopeFactory.CreateScope();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
+        
+        return await accountsRepository.WithdrawAsync(id, amount);
     }
 
     public async Task<uint> GetBalanceAsync(int id)
     {
         var scope = serviceScopeFactory.CreateScope();
-        var accountsRepository = scope.ServiceProvider.GetService<IAccountsRepository>();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         var account = await accountsRepository.GetAccountAsync(id);
         if (account is null) throw new KeyNotFoundException($"Account id={id} not found");

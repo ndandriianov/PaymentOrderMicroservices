@@ -82,10 +82,10 @@ public class RequestConsumer(
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var inbox = new PaymentRequestInbox(
-            Id: dto.OrderId,
-            Payload: JsonSerializer.Serialize(dto),
-            IsProcessed: false,
-            ReceivedOn: DateTimeOffset.UtcNow
+            id: dto.OrderId,
+            payload: JsonSerializer.Serialize(dto),
+            isProcessed: false,
+            receivedOn: DateTimeOffset.UtcNow
         );
 
         await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);

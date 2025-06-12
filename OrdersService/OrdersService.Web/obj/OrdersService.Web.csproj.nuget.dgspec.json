@@ -84,7 +84,11 @@
         "frameworks": {
           "net9.0": {
             "targetAlias": "net9.0",
-            "projectReferences": {}
+            "projectReferences": {
+              "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj"
+              }
+            }
           }
         },
         "warningProperties": {

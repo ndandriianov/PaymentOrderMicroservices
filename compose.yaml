@@ -2,6 +2,8 @@
   # ———————————————————— DB ———————————————————————
   payments-postgres:
     image: postgres:16
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_USER: payments
       POSTGRES_PASSWORD: payments

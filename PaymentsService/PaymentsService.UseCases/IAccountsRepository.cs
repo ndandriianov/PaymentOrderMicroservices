@@ -8,5 +8,7 @@ public interface IAccountsRepository
     
     public Task<bool> ReplenishAsync(int id, uint amount);
     
+    public Task<bool> WithdrawAsync(int id, uint amount);
+    
     public Task<Account?> GetAccountAsync(int id);
 }

@@ -7,6 +7,7 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbC
 {
     public DbSet<Account> Accounts { get; set; }
     public DbSet<PaymentRequestInbox> PaymentRequestInboxes { get; set; }
+    public DbSet<ResponseOutbox> ResponseOutboxes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +33,17 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbC
             e.Property(p => p.IsProcessed).IsRequired();
 
             e.Property(p => p.ReceivedOn).IsRequired();
+        });
+
+        modelBuilder.Entity<ResponseOutbox>(e =>
+        {
+            e.HasKey(a => a.Id);
+
+            e.Property(a => a.Payload).IsRequired();
+
+            e.Property(a => a.IsSent).IsRequired();
+
+            e.Property(a => a.CreatedOn).IsRequired();
         });
     }
 }

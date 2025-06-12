@@ -41,6 +41,7 @@ internal sealed class SendPaymentRequestOutbox(IServiceScopeFactory serviceScope
         }
         catch (Exception e)
         {
+            await tx.RollbackAsync(cancellationToken);
             throw new Exception($"Failed to create order: {e.Message}");
         }
     }
