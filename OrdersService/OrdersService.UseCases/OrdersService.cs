@@ -14,6 +14,6 @@ internal sealed class OrdersService(ISendPaymentRequestOutbox outbox) : IOrdersS
             Status: OrderStatus.New
         );
         
-        await outbox.CreatePaymentRequestAsync(order, cancellationToken);
+        await outbox.CreateOrderAsync(order, cancellationToken);
     }
 }

@@ -4,5 +4,5 @@ namespace OrdersService.UseCases;
 
 public interface ISendPaymentRequestOutbox
 {
-    Task CreatePaymentRequestAsync(Order order, CancellationToken cancellationToken);
+    Task CreateOrderAsync(Order order, CancellationToken cancellationToken);
 }

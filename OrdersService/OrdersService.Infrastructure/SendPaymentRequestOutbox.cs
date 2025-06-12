@@ -9,22 +9,39 @@ namespace OrdersService.Infrastructure;
 
 internal sealed class SendPaymentRequestOutbox(IServiceScopeFactory serviceScopeFactory) : ISendPaymentRequestOutbox
 {
-    public async Task CreatePaymentRequestAsync(Order order, CancellationToken cancellationToken)
+    public async Task CreateOrderAsync(Order order, CancellationToken cancellationToken)
     {
         var scope = serviceScopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        
-        var dto = new PaymentRequestDto(order.Id, order.UserId, order.Amount);
-        var payload = JsonSerializer.Serialize(dto);
 
-        var outbox = new PaymentRequestOutbox(
-            Guid.NewGuid(),
-            payload,
-            false,
-            DateTimeOffset.UtcNow
-        );
-        
-        await dbContext.PaymentRequestOutboxes.AddAsync(outbox, cancellationToken);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var dto = new PaymentRequestDto(
+                OrderId: order.Id,
+                UserId: order.UserId,
+                Amount: order.Amount
+            );
+
+            var payload = JsonSerializer.Serialize(dto);
+
+            var outbox = new PaymentRequestOutbox(
+                dto.OrderId,
+                payload,
+                false,
+                DateTimeOffset.UtcNow
+            );
+
+            await dbContext.PaymentRequestOutboxes.AddAsync(outbox, cancellationToken);
+            await dbContext.Orders.AddAsync(order, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            await tx.CommitAsync(cancellationToken);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Failed to create order: {e.Message}");
+        }
     }
 }

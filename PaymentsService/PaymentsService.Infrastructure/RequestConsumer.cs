@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Common;
 using Confluent.Kafka;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -16,16 +17,16 @@ public class RequestConsumer(
     string topic) : BackgroundService
 {
     private Task? _task;
-    
+
     protected override Task ExecuteAsync(CancellationToken cancellationToken)
     {
         consumer.Subscribe(topic);
-        
+
         _task = Task.Run(() => ConsumeLoopAsync(cancellationToken), cancellationToken);
-        
+
         return Task.CompletedTask;
     }
-    
+
     public async override Task StopAsync(CancellationToken cancellationToken)
     {
         logger.LogInformation("Stopping Kafka consumer…");
@@ -37,7 +38,7 @@ public class RequestConsumer(
             {
                 await _task.WaitAsync(cancellationToken);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) {}
         }
 
         await base.StopAsync(cancellationToken);
@@ -51,9 +52,9 @@ public class RequestConsumer(
             {
                 Console.WriteLine($"Consumer running at: {DateTime.Now}");
                 var result = consumer.Consume(cancellationToken);
-                
+
                 logger.LogInformation("!!!!!!!!!! ReceivedMessage: {message}", result.Message.Value);
-                
+
                 if (result.Message is null) continue;
 
                 var dto = JsonSerializer.Deserialize<PaymentRequestDto>(result.Message.Value);
@@ -63,10 +64,8 @@ public class RequestConsumer(
                     logger.LogWarning("Received invalid transaction change: {Message}", result.Message.Value);
                     continue;
                 }
-                
-                await ProcessMessageAsync(dto, cancellationToken);
-                
-                consumer.Commit(result);
+
+                await ProcessMessageAsync(dto, result, cancellationToken);
             }
             catch (Exception e)
             {
@@ -75,21 +74,34 @@ public class RequestConsumer(
             }
         }
     }
-    
-    
-    private async Task ProcessMessageAsync(PaymentRequestDto dto, CancellationToken cancellationToken)
+
+
+    private async Task ProcessMessageAsync(PaymentRequestDto dto, ConsumeResult<string, string> result, CancellationToken cancellationToken)
     {
         var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var inbox = new PaymentRequestInbox(
-            Id: Guid.NewGuid(),
+            Id: dto.OrderId,
             Payload: JsonSerializer.Serialize(dto),
             IsProcessed: false,
             ReceivedOn: DateTimeOffset.UtcNow
         );
-        
-        await context.PaymentRequestInboxes.AddAsync(inbox, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
+
+        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            await context.PaymentRequestInboxes.AddAsync(inbox, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+            
+            await tx.CommitAsync(cancellationToken);
+            consumer.Commit(result);
+        }
+        catch (DbUpdateException e)
+        {
+            consumer.Commit(result);
+            await tx.RollbackAsync(cancellationToken);
+        }
     }
 }
