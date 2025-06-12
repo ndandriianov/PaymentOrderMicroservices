@@ -1,12 +1,19 @@
 using System.Text.Json;
 using Common;
 using Confluent.Kafka;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PaymentsService.Domain;
+using PaymentsService.Infrastructure.Db;
 
 namespace PaymentsService.Infrastructure;
 
-public class RequestConsumer(ILogger<RequestConsumer> logger, IConsumer<string, string> consumer, string topic) : BackgroundService
+public class RequestConsumer(
+    IServiceScopeFactory serviceScopeFactory,
+    ILogger<RequestConsumer> logger,
+    IConsumer<string, string> consumer,
+    string topic) : BackgroundService
 {
     private Task? _task;
     
@@ -17,6 +24,23 @@ public class RequestConsumer(ILogger<RequestConsumer> logger, IConsumer<string, 
         _task = Task.Run(() => ConsumeLoopAsync(cancellationToken), cancellationToken);
         
         return Task.CompletedTask;
+    }
+    
+    public async override Task StopAsync(CancellationToken cancellationToken)
+    {
+        logger.LogInformation("Stopping Kafka consumer…");
+        consumer.Close();
+
+        if (_task is not null)
+        {
+            try
+            {
+                await _task.WaitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException) { }
+        }
+
+        await base.StopAsync(cancellationToken);
     }
 
     private async Task ConsumeLoopAsync(CancellationToken cancellationToken)
@@ -52,26 +76,20 @@ public class RequestConsumer(ILogger<RequestConsumer> logger, IConsumer<string, 
         }
     }
     
+    
     private async Task ProcessMessageAsync(PaymentRequestDto dto, CancellationToken cancellationToken)
     {
-        logger.LogInformation("!!!!!!! Received notification {id}", dto.ToString());
+        var scope = serviceScopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        var inbox = new PaymentRequestInbox(
+            Id: Guid.NewGuid(),
+            Payload: JsonSerializer.Serialize(dto),
+            IsProcessed: false,
+            ReceivedOn: DateTimeOffset.UtcNow
+        );
+        
+        await context.PaymentRequestInboxes.AddAsync(inbox, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
     }
-    
-    public async override Task StopAsync(CancellationToken cancellationToken)
-    {
-        logger.LogInformation("Stopping Kafka consumer…");
-        consumer.Close();
-
-        if (_task is not null)
-        {
-            try
-            {
-                await _task.WaitAsync(cancellationToken);
-            }
-            catch (OperationCanceledException) { }
-        }
-
-        await base.StopAsync(cancellationToken);
-    }
-
 }

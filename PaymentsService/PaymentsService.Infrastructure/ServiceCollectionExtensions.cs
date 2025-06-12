@@ -30,11 +30,12 @@ public static class ServiceCollectionExtensions
         {
             var configuration = sp.GetRequiredService<IConfiguration>();
 
+            var serviceScopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
             var logger = sp.GetRequiredService<ILogger<RequestConsumer>>();
             var consumer = sp.GetRequiredService<IConsumer<string, string>>();
             var topic = configuration["Kafka:Topic"];
 
-            return new RequestConsumer(logger, consumer, topic);
+            return new RequestConsumer(serviceScopeFactory, logger, consumer, topic);
         });
         
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
@@ -47,6 +48,8 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<DatabaseMigrator>();
 
         services.AddScoped<IAccountsRepository, AccountsRepository>();
+
+        services.AddSingleton<IRequestInboxesRepository, RequestInboxesRepository>();
         
         return services;
     }

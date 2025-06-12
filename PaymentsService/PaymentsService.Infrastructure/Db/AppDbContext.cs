@@ -6,6 +6,7 @@ namespace PaymentsService.Infrastructure.Db;
 internal sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Account> Accounts { get; set; }
+    public DbSet<PaymentRequestInbox> PaymentRequestInboxes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +21,17 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbC
             .IsConcurrencyToken()
             .HasColumnType("bytea")
             .ValueGeneratedOnAddOrUpdate();
+        });
+
+        modelBuilder.Entity<PaymentRequestInbox>(e =>
+        {
+            e.HasKey(a => a.Id);
+
+            e.Property(p => p.Payload).IsRequired();
+
+            e.Property(p => p.IsProcessed).IsRequired();
+
+            e.Property(p => p.ReceivedOn).IsRequired();
         });
     }
 }

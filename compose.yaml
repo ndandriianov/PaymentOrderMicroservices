@@ -46,7 +46,7 @@
       - Kafka__Topic=orders
       - Kafka__GroupId=payments-service-group
     ports:
-      - "5020:8080"
+      - "5010:8080"
   
   orders-service:
     build:
@@ -64,7 +64,7 @@
       - Kafka__Topic=orders
       - Kafka__GroupId=orders-service-group
     ports:
-      - "5010:8080"
+      - "5020:8080"
         
         
   # ———————————— kafka ——————————————
