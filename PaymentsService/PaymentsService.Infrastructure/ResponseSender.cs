@@ -33,31 +33,54 @@ public class ResponseSender(
     {
         using var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        
+
+        await using var tx = await context.Database.BeginTransactionAsync(stoppingToken);
+
         var response = await context.ResponseOutboxes
-        .Where(r => !r.IsSent)
-        .OrderBy(r => r.CreatedOn)
+        .FromSqlRaw(
+            """
+            SELECT * FROM "ResponseOutboxes"
+            WHERE "IsSent" = false
+            ORDER BY "CreatedOn"
+            FOR UPDATE SKIP LOCKED 
+            LIMIT 1
+            """)
         .FirstOrDefaultAsync(stoppingToken);
 
         if (response is null)
         {
+            await tx.RollbackAsync(stoppingToken);
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             return;
         }
-        
-        var result = await producer.ProduceAsync(topic, new Message<string, string>
-        {
-            Key = response.Id.ToString(), Value = response.Payload
-        }, stoppingToken);
 
-        if (result.Status == PersistenceStatus.Persisted)
+        producer.BeginTransaction();
+
+        try
         {
+            var result = await producer.ProduceAsync(topic, new Message<string, string>
+            {
+                Key = response.Id.ToString(), Value = response.Payload
+            }, stoppingToken);
+
+            if (result.Status != PersistenceStatus.Persisted) throw new Exception("kafka message failed");
+
             await context.ResponseOutboxes
             .Where(r => r.Id == response.Id)
             .ExecuteUpdateAsync(
                 r => r.SetProperty(re => re.IsSent, true),
                 stoppingToken
             );
+            
+            producer.CommitTransaction();
+            await tx.CommitAsync(stoppingToken);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "error sending response");
+            
+            producer.AbortTransaction();
+            await tx.RollbackAsync(stoppingToken);
         }
     }
 }
