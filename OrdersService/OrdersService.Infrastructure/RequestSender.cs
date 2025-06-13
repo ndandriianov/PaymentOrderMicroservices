@@ -36,19 +36,27 @@ internal sealed class RequestSender(
         using var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
+        await using var tx = await context.Database.BeginTransactionAsync(stoppingToken);
+        
         var request = await context.PaymentRequestOutboxes
-        .Where(r => !r.IsSent)
-        .OrderBy(n => n.CreatedOn)
+        .FromSqlRaw(
+            """
+            SELECT * FROM "PaymentRequestOutboxes"
+            WHERE "IsSent" = false
+            ORDER BY "CreatedOn"
+            FOR UPDATE SKIP LOCKED
+            LIMIT 1
+            """)
         .FirstOrDefaultAsync(stoppingToken);
 
         if (request is null)
         {
+            await tx.RollbackAsync(stoppingToken);
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             return;
         }
         
         producer.BeginTransaction();
-        await using var tx = await context.Database.BeginTransactionAsync(stoppingToken);
 
         try
         {
