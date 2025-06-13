@@ -15,61 +15,66 @@ internal sealed class RequestSender(
 {
     protected async override Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        producer.InitTransactions(TimeSpan.FromSeconds(5));
+        
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                var result = await SendRequestAsync(stoppingToken);
-
-                if (result == SendResult.AllSent) await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+                await SendRequestAsync(stoppingToken);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error occurred while sending notifications");
+                logger.LogError(ex, "error sending request");
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }
     }
 
-    private async Task<SendResult> SendRequestAsync(CancellationToken stoppingToken)
+    private async Task SendRequestAsync(CancellationToken stoppingToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         
-        var requests = await context.PaymentRequestOutboxes
+        var request = await context.PaymentRequestOutboxes
         .Where(r => !r.IsSent)
         .OrderBy(n => n.CreatedOn)
-        .Take(2)
-        .ToListAsync(stoppingToken);
+        .FirstOrDefaultAsync(stoppingToken);
 
-        if (requests.Count == 0) return SendResult.AllSent;
+        if (request is null)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            return;
+        }
         
-        var request = requests.First();
+        producer.BeginTransaction();
+        await using var tx = await context.Database.BeginTransactionAsync(stoppingToken);
 
-        var result = await producer.ProduceAsync(topic, new Message<string, string>
+        try
         {
-            Key = request.Id.ToString(), Value = request.Payload
-        }, stoppingToken);
+            var result = await producer.ProduceAsync(topic, new Message<string, string>
+            {
+                Key = request.Id.ToString(), Value = request.Payload
+            }, stoppingToken);
 
-        if (result.Status == PersistenceStatus.Persisted)
-        {
+            if (result.Status != PersistenceStatus.Persisted) throw new Exception("kafka message failed");
+
             await context.PaymentRequestOutboxes
             .Where(r => r.Id == request.Id)
             .ExecuteUpdateAsync(
                 r => r.SetProperty(re => re.IsSent, true),
                 stoppingToken
             );
+            
+            producer.CommitTransaction();
+            await tx.CommitAsync(stoppingToken);
         }
-
-        return requests.Count == 1
-        ? SendResult.AllSent
-        : SendResult.HasMore;
-    }
-    
-    
-    private enum SendResult
-    {
-        AllSent,
-        HasMore
+        catch (Exception e)
+        {
+            logger.LogError(e, "error sending request");
+            
+            producer.AbortTransaction();
+            await tx.RollbackAsync(stoppingToken);
+        }
     }
 }

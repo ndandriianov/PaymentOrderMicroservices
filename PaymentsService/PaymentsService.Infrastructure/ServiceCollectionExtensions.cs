@@ -21,6 +21,8 @@ public static class ServiceCollectionExtensions
                 BootstrapServers = configuration["Kafka:BootstrapServers"],
                 GroupId = configuration["Kafka:GroupId"],
                 EnableAutoCommit = false,
+                AutoOffsetReset = AutoOffsetReset.Latest,
+                IsolationLevel = IsolationLevel.ReadCommitted,
             };
 
             return new ConsumerBuilder<string, string>(config).Build();
@@ -49,8 +51,6 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<RequestProcessingService>();
 
         services.AddScoped<IAccountsRepository, AccountsRepository>();
-
-        services.AddSingleton<IRequestInboxesRepository, RequestInboxesRepository>();
         
         return services;
     }

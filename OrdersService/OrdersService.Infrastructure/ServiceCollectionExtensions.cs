@@ -27,7 +27,10 @@ public static class ServiceCollectionExtensions
 
             var config = new ProducerConfig
             {
-                BootstrapServers = configuration["Kafka:BootstrapServers"]
+                BootstrapServers = configuration["Kafka:BootstrapServers"],
+                EnableIdempotence = true,
+                TransactionalId = "orders-sender",
+                Acks = Acks.All,
             };
 
             return new ProducerBuilder<string, string>(config).Build();
