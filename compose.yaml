@@ -48,6 +48,7 @@
       - ConnectionStrings__Default=Host=payments-postgres;Port=5432;Database=payments;Username=payments;Password=payments
       - Kafka__BootstrapServers=kafka:29092
       - Kafka__Topic=orders
+      - Kafka__SecondTopic=responses
       - Kafka__GroupId=payments-service-group
     ports:
       - "5010:8080"
@@ -66,6 +67,7 @@
       - ConnectionStrings__Default=Host=orders-postgres;Port=5432;Database=orders;Username=orders;Password=orders
       - Kafka__BootstrapServers=kafka:29092
       - Kafka__Topic=orders
+      - Kafka__SecondTopic=responses
       - Kafka__GroupId=orders-service-group
     ports:
       - "5020:8080"
@@ -116,6 +118,9 @@
     command: |
       "
       kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic orders --partitions 1 --replication-factor 1
+      "
+      "
+      kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists --topic responses --partitions 1 --replication-factor 1
       "
 
 

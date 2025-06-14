@@ -11,12 +11,23 @@ public static class Endpoints
             [FromQuery] string? description, IOrdersService ordersService, CancellationToken cancellationToken) =>
         {
             await ordersService.CreateOrderAsync(userId, amount, description, cancellationToken);
+
+            return Results.Ok();
         })
         .WithName("CreateOrder")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status500InternalServerError);
-        
+
+
+        app.MapPost("/api/orders", async (IOrdersService ordersService, CancellationToken cancellationToken)
+        => Results.Ok((object?)await ordersService.GetOrdersAsync(cancellationToken))
+        )
+        .WithName("GetOrders")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status500InternalServerError);
+
         return app;
     }
 }

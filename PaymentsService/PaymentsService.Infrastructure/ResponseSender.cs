@@ -15,6 +15,8 @@ public class ResponseSender(
 {
     protected async override Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        producer.InitTransactions(TimeSpan.FromSeconds(5));
+        
         while (!stoppingToken.IsCancellationRequested)
         {
             try

@@ -35,6 +35,22 @@ public static class ServiceCollectionExtensions
 
             return new ProducerBuilder<string, string>(config).Build();
         });
+
+        services.AddSingleton(sp =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+
+            var config = new ConsumerConfig
+            {
+                BootstrapServers = configuration["Kafka:BootstrapServers"],
+                GroupId = configuration["Kafka:GroupId"],
+                EnableAutoCommit = false,
+                AutoOffsetReset = AutoOffsetReset.Earliest,
+                IsolationLevel = IsolationLevel.ReadCommitted,
+            };
+
+            return new ConsumerBuilder<string, string>(config).Build();
+        });
         
         services.AddHostedService(sp =>
         {
@@ -49,10 +65,29 @@ public static class ServiceCollectionExtensions
                 serviceScopeFactory,
                 producer,
                 logger,
-                topic
+                topic ?? throw new Exception("Kafka:Topic configuration Error")
+            );
+        });
+
+        services.AddHostedService(sp =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+
+            var serviceScopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
+            var consumer = sp.GetRequiredService<IConsumer<string, string>>();
+            var logger = sp.GetRequiredService<ILogger<ResponseConsumer>>();
+            var topic = configuration["Kafka:SecondTopic"];
+
+            return new ResponseConsumer(
+                serviceScopeFactory,
+                logger,
+                consumer,
+                topic ?? throw new Exception("Kafka:Topic configuration Error")
             );
         });
 
         services.AddSingleton<ISendPaymentRequestOutbox, SendPaymentRequestOutbox>();
+
+        services.AddScoped<IOrdersReadonlyRepository, OrdersReadonlyRepository>();
     }
 }

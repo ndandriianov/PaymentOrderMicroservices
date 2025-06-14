@@ -50,18 +50,14 @@ public class RequestConsumer(
         {
             try
             {
-                Console.WriteLine($"Consumer running at: {DateTime.Now}");
                 var result = consumer.Consume(cancellationToken);
-
-                logger.LogInformation("!!!!!!!!!! ReceivedMessage: {message}", result.Message.Value);
-
                 if (result.Message is null) continue;
 
                 var dto = JsonSerializer.Deserialize<PaymentRequestDto>(result.Message.Value);
 
                 if (dto is null)
                 {
-                    logger.LogWarning("Received invalid transaction change: {Message}", result.Message.Value);
+                    logger.LogWarning("Received invalid request: {Message}", result.Message.Value);
                     continue;
                 }
 
@@ -98,7 +94,7 @@ public class RequestConsumer(
             await tx.CommitAsync(cancellationToken);
             consumer.Commit(result);
         }
-        catch (DbUpdateException e)
+        catch (DbUpdateException)
         {
             consumer.Commit(result);
             await tx.RollbackAsync(cancellationToken);

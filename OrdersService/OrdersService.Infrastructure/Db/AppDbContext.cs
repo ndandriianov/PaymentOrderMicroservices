@@ -15,15 +15,12 @@ internal sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbC
             e.HasKey(a => a.Id);
             
             e.Property(a => a.Payload)
-            .HasColumnName("Payload")
             .IsRequired();
             
             e.Property(a => a.IsSent)
-            .HasColumnName("IsSent")
             .IsRequired();
             
             e.Property(a => a.CreatedOn)
-            .HasColumnName("CreatedOn")
             .IsRequired();
         });
 

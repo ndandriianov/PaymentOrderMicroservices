@@ -12,6 +12,15 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
+        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+        {
+            var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+            var connectionString = configuration.GetConnectionString("Default");
+            options.UseNpgsql(connectionString);
+        });
+        
+        services.AddHostedService<DatabaseMigrator>();
+        
         services.AddSingleton<IConsumer<string, string>>(sp =>
         {
             var configuration = sp.GetRequiredService<IConfiguration>();
@@ -27,6 +36,21 @@ public static class ServiceCollectionExtensions
 
             return new ConsumerBuilder<string, string>(config).Build();
         });
+
+        services.AddSingleton(sp =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+
+            var config = new ProducerConfig
+            {
+                BootstrapServers = configuration["Kafka:BootstrapServers"],
+                EnableIdempotence = true,
+                TransactionalId = "payments-sender",
+                Acks = Acks.All,
+            };
+
+            return new ProducerBuilder<string, string>(config).Build();
+        });
         
         services.AddHostedService(sp =>
         {
@@ -39,15 +63,19 @@ public static class ServiceCollectionExtensions
 
             return new RequestConsumer(serviceScopeFactory, logger, consumer, topic);
         });
-        
-        services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+
+        services.AddHostedService(sp =>
         {
-            var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-            var connectionString = configuration.GetConnectionString("Default");
-            options.UseNpgsql(connectionString);
+            var configuration = sp.GetRequiredService<IConfiguration>();
+
+            var serviceScopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
+            var logger = sp.GetRequiredService<ILogger<ResponseSender>>();
+            var producer = sp.GetRequiredService<IProducer<string, string>>();
+            var topic = configuration["Kafka:SecondTopic"];
+
+            return new ResponseSender(serviceScopeFactory, producer, logger, topic);
         });
         
-        services.AddHostedService<DatabaseMigrator>();
         services.AddHostedService<RequestProcessingService>();
 
         services.AddScoped<IAccountsRepository, AccountsRepository>();
