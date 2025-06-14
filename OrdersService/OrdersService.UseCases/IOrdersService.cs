@@ -8,5 +8,5 @@ public interface IOrdersService
     
     Task<IEnumerable<Order>> GetOrdersAsync(CancellationToken cancellationToken);
     
-    Task<Order> GetOrderAsync(Guid orderId, CancellationToken cancellationToken);
+    Task<Order?> GetOrderAsync(Guid orderId, CancellationToken cancellationToken);
 }

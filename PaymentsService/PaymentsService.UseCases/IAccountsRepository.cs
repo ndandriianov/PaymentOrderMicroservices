@@ -11,4 +11,6 @@ public interface IAccountsRepository
     public Task<bool> WithdrawAsync(int id, uint amount);
     
     public Task<Account?> GetAccountAsync(int id);
+    
+    public Task<IEnumerable<Account>> GetAccountsAsync();
 }

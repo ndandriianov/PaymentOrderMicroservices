@@ -20,12 +20,51 @@ public static class Endpoints
         .Produces(StatusCodes.Status500InternalServerError);
 
 
-        app.MapPost("/api/orders", async (IOrdersService ordersService, CancellationToken cancellationToken)
+        app.MapGet("/api/orders", async (IOrdersService ordersService, CancellationToken cancellationToken)
         => Results.Ok((object?)await ordersService.GetOrdersAsync(cancellationToken))
         )
         .WithName("GetOrders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status500InternalServerError);
+        
+        
+        app.MapGet("/api/orders/{id:guid}", async ([FromRoute] Guid id, IOrdersService ordersService, CancellationToken cancellationToken) =>
+        {
+            var order = await ordersService.GetOrderAsync(id, cancellationToken);
+            
+            return order is null ? Results.NotFound() : Results.Ok(order);
+        })
+        .WithName("GetOrder")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status404NotFound)
+        .Produces(StatusCodes.Status500InternalServerError);
+        
+        
+        app.MapGet("/api/orders/statuses", async (IOrdersService ordersService, CancellationToken cancellationToken) =>
+        {
+            var orders = await ordersService.GetOrdersAsync(cancellationToken);
+            return Results.Ok(orders.Select(o => new
+            {
+                o.Id, o.Status
+            }));
+        })
+        .WithName("GetOrdersStatuses")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status500InternalServerError);
+        
+        
+        app.MapGet("/api/orders/statuses/{id:guid}", async ([FromRoute] Guid id, IOrdersService ordersService, CancellationToken cancellationToken) =>
+        {
+            var order = await ordersService.GetOrderAsync(id, cancellationToken);
+            return order is null ? Results.NotFound() : Results.Ok(order.Status);
+        })
+        .WithName("GetOrdersStatus")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status404NotFound)
         .Produces(StatusCodes.Status500InternalServerError);
 
         return app;

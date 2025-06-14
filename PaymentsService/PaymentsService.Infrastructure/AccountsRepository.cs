@@ -75,4 +75,7 @@ internal sealed class AccountsRepository(AppDbContext dbContext) : IAccountsRepo
     
     
     public async Task<Account?> GetAccountAsync(int id) => await dbContext.Accounts.FirstOrDefaultAsync(a => a.Id == id);
+    
+    
+    public async Task<IEnumerable<Account>> GetAccountsAsync() => await dbContext.Accounts.ToListAsync();
 }

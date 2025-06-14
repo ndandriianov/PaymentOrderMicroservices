@@ -27,18 +27,20 @@ public static class Endpoints
         .Produces(StatusCodes.Status201Created)
         .Produces(StatusCodes.Status409Conflict)
         .Produces(StatusCodes.Status500InternalServerError);
-        
-        
+
+
         app.MapPost("/api/replenish-account", async (int id, uint amount, IAccountsService accountsService) =>
         {
             try
             {
                 var success = await accountsService.ReplenishAccountAsync(id, amount);
-                
-                return success ? 
-                Results.Ok(new { message = "Balance updated successfully." })
-                : 
-                Results.Conflict("Account was modified concurrently. Please retry.");
+
+                return success
+                ? Results.Ok(new
+                {
+                    message = "Balance updated successfully."
+                })
+                : Results.Conflict("Account was modified concurrently. Please retry.");
             }
             catch (ArgumentOutOfRangeException e)
             {
@@ -83,8 +85,16 @@ public static class Endpoints
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound)
         .Produces(StatusCodes.Status500InternalServerError);
-        
-        
+
+
+        app.MapGet("/api/accounts",
+            async (IAccountsService accountsService) => Results.Ok(await accountsService.GetAccountsAsync()))
+        .WithName("GetAccounts")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status500InternalServerError);
+
+
         return app;
     }
 }

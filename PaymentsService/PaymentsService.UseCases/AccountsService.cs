@@ -31,4 +31,13 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
         
         return account.Balance;
     }
+
+    public async Task<IEnumerable<Account>> GetAccountsAsync()
+    {
+        var scope = serviceScopeFactory.CreateScope();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
+        
+        var accounts = await accountsRepository.GetAccountsAsync();
+        return accounts;
+    }
 }
