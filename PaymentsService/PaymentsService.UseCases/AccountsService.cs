@@ -21,14 +21,6 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
         return await accountsRepository.ReplenishAsync(id, amount);
     }
 
-    public async Task<bool> WithdrawAccountAsync(int id, uint amount)
-    {
-        var scope = serviceScopeFactory.CreateScope();
-        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
-        
-        return await accountsRepository.WithdrawAsync(id, amount);
-    }
-
     public async Task<uint> GetBalanceAsync(int id)
     {
         var scope = serviceScopeFactory.CreateScope();

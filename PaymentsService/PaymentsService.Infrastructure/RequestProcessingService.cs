@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PaymentsService.Domain;
 using PaymentsService.Infrastructure.Db;
+using PaymentsService.UseCases;
 
 namespace PaymentsService.Infrastructure;
 
@@ -17,76 +18,73 @@ public class RequestProcessingService(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var scope = serviceScopeFactory.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            
-            try
-            {
-                var requests = await context.PaymentRequestInboxes
-                .Where(x => !x.IsProcessed)
-                .OrderBy(x => x.ReceivedOn)
-                .Take(10)
-                .ToArrayAsync(stoppingToken);
-
-                if (requests.Length == 0)
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
-                    continue;
-                }
-
-                foreach (var request in requests)
-                {
-                    await ProcessRequest(request, context, stoppingToken);
-                }
-            }
-            catch (Exception e)
-            {
-                logger.LogError(e, "error processing requests");
-            }
+            await ProcessRequest(stoppingToken);
         }
     }
 
-    private async Task ProcessRequest(PaymentRequestInbox request, AppDbContext context, CancellationToken cancellationToken)
+    private async Task ProcessRequest(CancellationToken cancellationToken)
     {
-        logger.LogInformation("Processing request: {id}", request.Id);
-
-        var dto = JsonSerializer.Deserialize<PaymentRequestDto>(request.Payload);
-
-        if (dto == null)
-        {
-            logger.LogError("Invalid payload: {Payload}", request.Payload);
-            request.IsProcessed = true;
-            await context.SaveChangesAsync(cancellationToken);
-            return;
-        }
-
-        bool succeed;
-        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
-        var existing = await context.Accounts.SingleOrDefaultAsync(a => a.Id == dto.UserId, cancellationToken);
-
-        if (existing is null || existing.Balance < dto.Amount) succeed = false;
-        else
-        {
-            existing.Balance -= dto.Amount;
-            succeed = true;
-        }
-
-        var response = new ResponseDto(
-            OrderId: dto.OrderId,
-            Succeed: succeed
-        );
-
-        var outbox = new ResponseOutbox(
-            Id: dto.OrderId,
-            Payload: JsonSerializer.Serialize(response),
-            IsSent: false,
-            CreatedOn: DateTimeOffset.UtcNow
-        );
-
-        await context.ResponseOutboxes.AddAsync(outbox, cancellationToken);
-        request.IsProcessed = true;
+        using var scope = serviceScopeFactory.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
-        await context.SaveChangesAsync(cancellationToken);
-        await tx.CommitAsync(cancellationToken);
+        await using var tx = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var request = await context.PaymentRequestInboxes.FromSqlRaw(
+                """
+                SELECT * FROM "PaymentRequestInboxes"
+                WHERE "IsProcessed" = false
+                ORDER BY "ReceivedOn"
+                FOR UPDATE SKIP LOCKED 
+                LIMIT 1
+                """)
+            .FirstOrDefaultAsync(cancellationToken);
+
+            if (request is null)
+            {
+                await tx.RollbackAsync(cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(5), cancellationToken);
+                return;
+            }
+        
+            logger.LogInformation("Processing request: {id}", request.Id);
+
+            var dto = JsonSerializer.Deserialize<PaymentRequestDto>(request.Payload);
+
+            if (dto == null)
+            {
+                logger.LogError("Invalid payload: {Payload}", request.Payload);
+                request.IsProcessed = true;
+                await context.SaveChangesAsync(cancellationToken);
+                await tx.CommitAsync(cancellationToken);
+                return;
+            }
+
+            var success = await accountsRepository.WithdrawAsync(dto.UserId, dto.Amount);
+
+            var response = new ResponseDto(
+                OrderId: dto.OrderId,
+                Succeed: success
+            );
+
+            var outbox = new ResponseOutbox(
+                Id: dto.OrderId,
+                Payload: JsonSerializer.Serialize(response),
+                IsSent: false,
+                CreatedOn: DateTimeOffset.UtcNow
+            );
+
+            await context.ResponseOutboxes.AddAsync(outbox, cancellationToken);
+            request.IsProcessed = true;
+        
+            await context.SaveChangesAsync(cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        catch (Exception e)
+        {
+            await tx.RollbackAsync(cancellationToken);
+        }
     }
 }
