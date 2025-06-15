@@ -1,3 +1,4 @@
+using Common;
 using Microsoft.AspNetCore.Mvc;
 using OrdersService.UseCases;
 
@@ -7,10 +8,9 @@ public static class Endpoints
 {
     public static WebApplication MapEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/create-order", async ([FromQuery] int userId, [FromQuery] uint amount,
-            [FromQuery] string? description, IOrdersService ordersService, CancellationToken cancellationToken) =>
+        app.MapPost("/api/create-order", async ([FromBody] CreateOrderBody body, IOrdersService ordersService, CancellationToken cancellationToken) =>
         {
-            await ordersService.CreateOrderAsync(userId, amount, description, cancellationToken);
+            await ordersService.CreateOrderAsync(body.UserId, body.Amount, body.Description, cancellationToken);
 
             return Results.Ok();
         })

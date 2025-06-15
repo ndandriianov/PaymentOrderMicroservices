@@ -71,6 +71,20 @@
       - Kafka__GroupId=orders-service-group
     ports:
       - "5020:8080"
+  
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ApiGateway.Dockerfile
+    depends_on:
+      - payments-service
+      - orders-service
+    environment:
+      - PAYMENT_SERVICE_URL=http://payments-service:8080
+      - ORDERS_SERVICE_URL=http://orders-service:8080
+      - ASPNETCORE_ENVIRONMENT=Development
+    ports:
+      - "8000:8080"
         
         
   # ———————————— kafka ——————————————

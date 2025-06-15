@@ -2,8 +2,6 @@ using PaymentsService.Infrastructure;
 using PaymentsService.UseCases;
 using PaymentsService.Web;
 
-Console.WriteLine("Starting web host");
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSwaggerGen();
@@ -23,7 +21,5 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.MapEndpoints();
-
-Console.WriteLine("Web host");
 
 app.Run();

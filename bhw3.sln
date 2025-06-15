@@ -15,8 +15,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		compose.yaml = compose.yaml
 		PaymentsService.Dockerfile = PaymentsService.Dockerfile
 		OrdersService.Dockerfile = OrdersService.Dockerfile
-		.dockerignore = .dockerignore
 		Readme.md = Readme.md
+		ApiGateway.Dockerfile = ApiGateway.Dockerfile
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "OrdersService", "OrdersService", "{D044703D-2B84-4F77-8312-46E89DA3ED7A}"
@@ -30,6 +30,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{6EB268A8-45D6-4F91-85BB-35AEE4AF09F4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdersService.Web", "OrdersService\OrdersService.Web\OrdersService.Web.csproj", "{743B636C-A097-4559-A5CC-4CCEAD893DF0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiGateway", "ApiGateway\ApiGateway.csproj", "{0193154D-2055-470C-BF2A-699FCDA78CC5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -83,5 +85,9 @@ Global
 		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{743B636C-A097-4559-A5CC-4CCEAD893DF0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
