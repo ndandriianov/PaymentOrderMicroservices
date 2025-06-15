@@ -62,7 +62,16 @@ public class RequestProcessingService(
                 return;
             }
 
-            var success = await accountsRepository.WithdrawAsync(dto.UserId, dto.Amount);
+            bool success;
+            try
+            {
+                success = await accountsRepository.WithdrawAsync(dto.UserId, dto.Amount);
+            }
+            catch (ArgumentException e)
+            {
+                success = false;
+            }
+             
 
             var response = new ResponseDto(
                 OrderId: dto.OrderId,

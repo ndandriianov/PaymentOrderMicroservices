@@ -96,7 +96,7 @@ public static class Endpoints
         app.MapGet("/api/orders/statuses/{id:guid}", async ([FromRoute] Guid id, IHttpClientFactory clientFactory) =>
         {
             var client = clientFactory.CreateClient("OrdersService");
-            var response = await client.GetAsync($"api/orders/{id}");
+            var response = await client.GetAsync($"api/orders/statuses{id}");
             return await ToResult(response);
         })
         .WithName("GetOrdersStatus")

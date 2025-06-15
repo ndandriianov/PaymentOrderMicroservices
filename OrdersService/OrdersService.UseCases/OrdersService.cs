@@ -7,10 +7,12 @@ namespace OrdersService.UseCases;
 
 internal sealed class OrdersService(ISendPaymentRequestOutbox outbox, IServiceScopeFactory serviceScopeFactory) : IOrdersService
 {
-    public async Task CreateOrderAsync(int userId, uint amount, string? description, CancellationToken cancellationToken)
+    public async Task<Guid> CreateOrderAsync(int userId, uint amount, string? description, CancellationToken cancellationToken)
     {
+        var id = Guid.NewGuid();
+        
         var order = new Order(
-            id: Guid.NewGuid(),
+            id: id,
             userId: userId,
             amount: amount,
             description: description,
@@ -18,6 +20,8 @@ internal sealed class OrdersService(ISendPaymentRequestOutbox outbox, IServiceSc
         );
         
         await outbox.CreateOrderAsync(order, cancellationToken);
+        
+        return id;
     }
 
     public async Task<IEnumerable<Order>> GetOrdersAsync(CancellationToken cancellationToken)
