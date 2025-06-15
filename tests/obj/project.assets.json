@@ -2,6 +2,22 @@
   "version": 3,
   "targets": {
     "net9.0": {
+      "Castle.Core/5.1.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Diagnostics.EventLog": "6.0.0"
+        },
+        "compile": {
+          "lib/net6.0/Castle.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/Castle.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Confluent.Kafka/2.10.1": {
         "type": "package",
         "dependencies": {
@@ -719,6 +735,18 @@
           "build/netcoreapp3.1/Microsoft.TestPlatform.TestHost.props": {}
         }
       },
+      "Moq/4.20.72": {
+        "type": "package",
+        "dependencies": {
+          "Castle.Core": "5.1.1"
+        },
+        "compile": {
+          "lib/net6.0/Moq.dll": {}
+        },
+        "runtime": {
+          "lib/net6.0/Moq.dll": {}
+        }
+      },
       "Newtonsoft.Json/13.0.1": {
         "type": "package",
         "compile": {
@@ -763,6 +791,32 @@
         "runtime": {
           "lib/net8.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll": {
             "related": ".xml"
+          }
+        }
+      },
+      "System.Diagnostics.EventLog/6.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/System.Diagnostics.EventLog.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/System.Diagnostics.EventLog.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/netcoreapp3.1/_._": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.Messages.dll": {
+            "assetType": "runtime",
+            "rid": "win"
+          },
+          "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.dll": {
+            "assetType": "runtime",
+            "rid": "win"
           }
         }
       },
@@ -885,6 +939,54 @@
           "bin/placeholder/Common.dll": {}
         }
       },
+      "OrdersService.Domain/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v9.0",
+        "dependencies": {
+          "Common": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/OrdersService.Domain.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/OrdersService.Domain.dll": {}
+        }
+      },
+      "OrdersService.Infrastructure/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v9.0",
+        "dependencies": {
+          "Common": "1.0.0",
+          "Confluent.Kafka": "2.10.0",
+          "Microsoft.EntityFrameworkCore": "9.0.5",
+          "Microsoft.EntityFrameworkCore.Relational": "9.0.5",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.5",
+          "Microsoft.Extensions.Hosting.Abstractions": "9.0.5",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "9.0.4",
+          "OrdersService.Domain": "1.0.0",
+          "OrdersService.UseCases": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/OrdersService.Infrastructure.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/OrdersService.Infrastructure.dll": {}
+        }
+      },
+      "OrdersService.UseCases/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v9.0",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.5",
+          "OrdersService.Domain": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/OrdersService.UseCases.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/OrdersService.UseCases.dll": {}
+        }
+      },
       "PaymentsService.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v9.0",
@@ -934,6 +1036,30 @@
     }
   },
   "libraries": {
+    "Castle.Core/5.1.1": {
+      "sha512": "rpYtIczkzGpf+EkZgDr9CClTdemhsrwA/W5hMoPjLkRFnXzH44zDLoovXeKtmxb1ykXK9aJVODSpiJml8CTw2g==",
+      "type": "package",
+      "path": "castle.core/5.1.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "ASL - Apache Software Foundation License.txt",
+        "CHANGELOG.md",
+        "LICENSE",
+        "castle-logo.png",
+        "castle.core.5.1.1.nupkg.sha512",
+        "castle.core.nuspec",
+        "lib/net462/Castle.Core.dll",
+        "lib/net462/Castle.Core.xml",
+        "lib/net6.0/Castle.Core.dll",
+        "lib/net6.0/Castle.Core.xml",
+        "lib/netstandard2.0/Castle.Core.dll",
+        "lib/netstandard2.0/Castle.Core.xml",
+        "lib/netstandard2.1/Castle.Core.dll",
+        "lib/netstandard2.1/Castle.Core.xml",
+        "readme.txt"
+      ]
+    },
     "Confluent.Kafka/2.10.1": {
       "sha512": "RijifSGsTuqXmFzphuKkAL/Uqjxit4WiEGkdKeI3bzVo4CEwI36HYIgROZTRm1z8tDkRoiCLzuQFjKQKB3wPzQ==",
       "type": "package",
@@ -1806,6 +1932,23 @@
         "microsoft.testplatform.testhost.nuspec"
       ]
     },
+    "Moq/4.20.72": {
+      "sha512": "EA55cjyNn8eTNWrgrdZJH5QLFp2L43oxl1tlkoYUKIE9pRwL784OWiTXeCV5ApS+AMYEAlt7Fo03A2XfouvHmQ==",
+      "type": "package",
+      "path": "moq/4.20.72",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "icon.png",
+        "lib/net462/Moq.dll",
+        "lib/net6.0/Moq.dll",
+        "lib/netstandard2.0/Moq.dll",
+        "lib/netstandard2.1/Moq.dll",
+        "moq.4.20.72.nupkg.sha512",
+        "moq.nuspec",
+        "readme.md"
+      ]
+    },
     "Newtonsoft.Json/13.0.1": {
       "sha512": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
       "type": "package",
@@ -1863,6 +2006,37 @@
         "npgsql.entityframeworkcore.postgresql.9.0.4.nupkg.sha512",
         "npgsql.entityframeworkcore.postgresql.nuspec",
         "postgresql.png"
+      ]
+    },
+    "System.Diagnostics.EventLog/6.0.0": {
+      "sha512": "lcyUiXTsETK2ALsZrX+nWuHSIQeazhqPphLfaRxzdGaG93+0kELqpgEHtwWOlQe7+jSFnKwaCAgL4kjeZCQJnw==",
+      "type": "package",
+      "path": "system.diagnostics.eventlog/6.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/netcoreapp2.0/System.Diagnostics.EventLog.targets",
+        "buildTransitive/netcoreapp3.1/_._",
+        "lib/net461/System.Diagnostics.EventLog.dll",
+        "lib/net461/System.Diagnostics.EventLog.xml",
+        "lib/net6.0/System.Diagnostics.EventLog.dll",
+        "lib/net6.0/System.Diagnostics.EventLog.xml",
+        "lib/netcoreapp3.1/System.Diagnostics.EventLog.dll",
+        "lib/netcoreapp3.1/System.Diagnostics.EventLog.xml",
+        "lib/netstandard2.0/System.Diagnostics.EventLog.dll",
+        "lib/netstandard2.0/System.Diagnostics.EventLog.xml",
+        "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.Messages.dll",
+        "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.dll",
+        "runtimes/win/lib/net6.0/System.Diagnostics.EventLog.xml",
+        "runtimes/win/lib/netcoreapp3.1/System.Diagnostics.EventLog.Messages.dll",
+        "runtimes/win/lib/netcoreapp3.1/System.Diagnostics.EventLog.dll",
+        "runtimes/win/lib/netcoreapp3.1/System.Diagnostics.EventLog.xml",
+        "system.diagnostics.eventlog.6.0.0.nupkg.sha512",
+        "system.diagnostics.eventlog.nuspec",
+        "useSharedDesignerContext.txt"
       ]
     },
     "System.Reflection.Metadata/1.6.0": {
@@ -2035,6 +2209,21 @@
       "path": "../Common/Common.csproj",
       "msbuildProject": "../Common/Common.csproj"
     },
+    "OrdersService.Domain/1.0.0": {
+      "type": "project",
+      "path": "../OrdersService/OrdersService.Domain/OrdersService.Domain.csproj",
+      "msbuildProject": "../OrdersService/OrdersService.Domain/OrdersService.Domain.csproj"
+    },
+    "OrdersService.Infrastructure/1.0.0": {
+      "type": "project",
+      "path": "../OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj",
+      "msbuildProject": "../OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj"
+    },
+    "OrdersService.UseCases/1.0.0": {
+      "type": "project",
+      "path": "../OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj",
+      "msbuildProject": "../OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj"
+    },
     "PaymentsService.Domain/1.0.0": {
       "type": "project",
       "path": "../PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj",
@@ -2055,6 +2244,9 @@
     "net9.0": [
       "Microsoft.EntityFrameworkCore.InMemory >= 9.0.6",
       "Microsoft.NET.Test.Sdk >= 17.12.0",
+      "Moq >= 4.20.72",
+      "OrdersService.Domain >= 1.0.0",
+      "OrdersService.Infrastructure >= 1.0.0",
       "PaymentsService.Domain >= 1.0.0",
       "PaymentsService.Infrastructure >= 1.0.0",
       "coverlet.collector >= 6.0.2",
@@ -2068,11 +2260,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj",
-      "projectName": "tests",
-      "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj",
+      "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj",
+      "projectName": "Tests",
+      "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj",
       "packagesPath": "/Users/nick/.nuget/packages/",
-      "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/tests/obj/",
+      "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/nick/.nuget/NuGet/NuGet.Config"
@@ -2087,6 +2279,12 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
+            "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj": {
+              "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj"
+            },
+            "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj": {
+              "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj"
+            },
             "/Users/nick/RiderProjects/bhw3/bhw3/PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj": {
               "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj"
             },
@@ -2119,6 +2317,10 @@
           "Microsoft.NET.Test.Sdk": {
             "target": "Package",
             "version": "[17.12.0, )"
+          },
+          "Moq": {
+            "target": "Package",
+            "version": "[4.20.72, )"
           },
           "coverlet.collector": {
             "target": "Package",

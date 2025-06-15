@@ -33,6 +33,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrdersService.Web", "Orders
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiGateway", "ApiGateway\ApiGateway.csproj", "{0193154D-2055-470C-BF2A-699FCDA78CC5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{842E748C-3B59-4C84-958E-73DF5091C2CF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -89,5 +91,9 @@ Global
 		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0193154D-2055-470C-BF2A-699FCDA78CC5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{842E748C-3B59-4C84-958E-73DF5091C2CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{842E748C-3B59-4C84-958E-73DF5091C2CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{842E748C-3B59-4C84-958E-73DF5091C2CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{842E748C-3B59-4C84-958E-73DF5091C2CF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "restore": {
-    "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj": {}
+    "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj": {}
   },
   "projects": {
     "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj": {
@@ -43,6 +43,239 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.203/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj",
+        "projectName": "OrdersService.Domain",
+        "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj",
+        "packagesPath": "/Users/nick/.nuget/packages/",
+        "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/nick/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.200"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.203/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj",
+        "projectName": "OrdersService.Infrastructure",
+        "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj",
+        "packagesPath": "/Users/nick/.nuget/packages/",
+        "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/nick/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/Common/Common.csproj"
+              },
+              "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj"
+              },
+              "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.200"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Confluent.Kafka": {
+              "target": "Package",
+              "version": "[2.10.0, )"
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.EntityFrameworkCore.Relational": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.Extensions.DependencyInjection.Abstractions": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Microsoft.Extensions.Hosting.Abstractions": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            },
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+              "target": "Package",
+              "version": "[9.0.4, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.203/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj",
+        "projectName": "OrdersService.UseCases",
+        "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj",
+        "packagesPath": "/Users/nick/.nuget/packages/",
+        "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.UseCases/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/nick/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.200"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.Extensions.DependencyInjection.Abstractions": {
+              "target": "Package",
+              "version": "[9.0.5, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -296,14 +529,14 @@
         }
       }
     },
-    "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj": {
+    "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj",
-        "projectName": "tests",
-        "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/tests/tests.csproj",
+        "projectUniqueName": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj",
+        "projectName": "Tests",
+        "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/Tests.csproj",
         "packagesPath": "/Users/nick/.nuget/packages/",
-        "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/tests/obj/",
+        "outputPath": "/Users/nick/RiderProjects/bhw3/bhw3/Tests/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "/Users/nick/.nuget/NuGet/NuGet.Config"
@@ -318,6 +551,12 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
+              "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Domain/OrdersService.Domain.csproj"
+              },
+              "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj": {
+                "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj"
+              },
               "/Users/nick/RiderProjects/bhw3/bhw3/PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj": {
                 "projectPath": "/Users/nick/RiderProjects/bhw3/bhw3/PaymentsService/PaymentsService.Domain/PaymentsService.Domain.csproj"
               },
@@ -350,6 +589,10 @@
             "Microsoft.NET.Test.Sdk": {
               "target": "Package",
               "version": "[17.12.0, )"
+            },
+            "Moq": {
+              "target": "Package",
+              "version": "[4.20.72, )"
             },
             "coverlet.collector": {
               "target": "Package",
