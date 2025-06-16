@@ -9,7 +9,7 @@ using OrdersService.Infrastructure.Db;
 
 namespace OrdersService.Infrastructure;
 
-public class ResponseConsumer(
+internal sealed class ResponseConsumer(
     IServiceScopeFactory serviceScopeFactory,
     ILogger<ResponseConsumer> logger,
     IConsumer<string, string> consumer,
@@ -50,9 +50,7 @@ public class ResponseConsumer(
         {
             try
             {
-                logger.LogInformation("!!!!!!!!!! Consuming messages... !!!!!!!!!!");
                 var result = consumer.Consume(cancellationToken);
-                logger.LogInformation("!!!!!!!!!! Received a response !!!!!!!!!!");
                 if (result.Message is null) continue;
                 
                 var dto = JsonSerializer.Deserialize<ResponseDto>(result.Message.Value);
@@ -75,7 +73,7 @@ public class ResponseConsumer(
 
     private async Task ProcessMessagesAsync(ResponseDto dto, ConsumeResult<string, string> result, CancellationToken cancellationToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         for (var i = 0; i < Retries; i++)

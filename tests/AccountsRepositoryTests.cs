@@ -105,7 +105,7 @@ public class AccountsRepositoryTests
         await context.Accounts.AddAsync(account);
         await context.SaveChangesAsync();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => repo.WithdrawAsync(4, 20));
+        await Assert.ThrowsAsync<ArgumentException>(() => repo.WithdrawAsync(4, 20));
     }
 
     [Fact]

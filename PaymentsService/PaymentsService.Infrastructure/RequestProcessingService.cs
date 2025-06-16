@@ -10,7 +10,7 @@ using PaymentsService.UseCases;
 
 namespace PaymentsService.Infrastructure;
 
-public class RequestProcessingService(
+internal sealed class RequestProcessingService(
     IServiceScopeFactory serviceScopeFactory,
     ILogger<RequestProcessingService> logger) : BackgroundService
 { 
@@ -63,6 +63,7 @@ public class RequestProcessingService(
             }
 
             bool success;
+
             try
             {
                 success = await accountsRepository.WithdrawAsync(dto.UserId, dto.Amount);

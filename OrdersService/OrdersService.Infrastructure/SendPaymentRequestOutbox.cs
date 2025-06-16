@@ -11,7 +11,7 @@ internal sealed class SendPaymentRequestOutbox(IServiceScopeFactory serviceScope
 {
     public async Task CreateOrderAsync(Order order, CancellationToken cancellationToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         await using var tx = await dbContext.Database.BeginTransactionAsync(cancellationToken);

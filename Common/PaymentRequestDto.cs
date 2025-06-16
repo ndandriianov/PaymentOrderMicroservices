@@ -1,3 +1,3 @@
 ﻿namespace Common;
 
-public record PaymentRequestDto(Guid OrderId, int UserId, uint Amount);
+public sealed record PaymentRequestDto(Guid OrderId, int UserId, uint Amount);

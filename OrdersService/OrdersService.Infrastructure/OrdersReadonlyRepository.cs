@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OrdersService.Domain;
 using OrdersService.Infrastructure.Db;
+using OrdersService.UseCases;
 
 namespace OrdersService.Infrastructure;
 

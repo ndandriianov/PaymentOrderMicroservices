@@ -1,3 +1,3 @@
 namespace Common;
 
-public record CreateOrderBody(int UserId, uint Amount, string? Description);
+public sealed record CreateOrderBody(int UserId, uint Amount, string? Description);

@@ -10,7 +10,7 @@ using PaymentsService.Infrastructure.Db;
 
 namespace PaymentsService.Infrastructure;
 
-public class RequestConsumer(
+internal sealed class RequestConsumer(
     IServiceScopeFactory serviceScopeFactory,
     ILogger<RequestConsumer> logger,
     IConsumer<string, string> consumer,
@@ -74,7 +74,7 @@ public class RequestConsumer(
 
     private async Task ProcessMessageAsync(PaymentRequestDto dto, ConsumeResult<string, string> result, CancellationToken cancellationToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var inbox = new PaymentRequestInbox(

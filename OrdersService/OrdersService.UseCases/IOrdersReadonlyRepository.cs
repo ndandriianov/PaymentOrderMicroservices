@@ -1,6 +1,6 @@
 using OrdersService.Domain;
 
-namespace OrdersService.Infrastructure;
+namespace OrdersService.UseCases;
 
 public interface IOrdersReadonlyRepository
 {

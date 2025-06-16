@@ -1,6 +1,6 @@
 namespace PaymentsService.Domain;
 
-public class PaymentRequestInbox(Guid id, string payload, bool isProcessed, DateTimeOffset receivedOn)
+public sealed class PaymentRequestInbox(Guid id, string payload, bool isProcessed, DateTimeOffset receivedOn)
 {
     public Guid Id { get; init; } = id;
     

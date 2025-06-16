@@ -7,7 +7,7 @@ using PaymentsService.Infrastructure.Db;
 
 namespace PaymentsService.Infrastructure;
 
-public class ResponseSender(
+internal sealed class ResponseSender(
     IServiceScopeFactory serviceScopeFactory,
     IProducer<string, string> producer,
     ILogger<ResponseSender> logger,

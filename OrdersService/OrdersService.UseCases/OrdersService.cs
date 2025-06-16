@@ -1,7 +1,6 @@
 using Common;
 using Microsoft.Extensions.DependencyInjection;
 using OrdersService.Domain;
-using OrdersService.Infrastructure;
 
 namespace OrdersService.UseCases;
 
@@ -26,7 +25,7 @@ internal sealed class OrdersService(ISendPaymentRequestOutbox outbox, IServiceSc
 
     public async Task<IEnumerable<Order>> GetOrdersAsync(CancellationToken cancellationToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var ordersRepository = scope.ServiceProvider.GetRequiredService<IOrdersReadonlyRepository>();
         
         return await ordersRepository.GetOrdersAsync(cancellationToken);
@@ -34,7 +33,7 @@ internal sealed class OrdersService(ISendPaymentRequestOutbox outbox, IServiceSc
 
     public async Task<Order?> GetOrderAsync(Guid id, CancellationToken cancellationToken)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var ordersRepository = scope.ServiceProvider.GetRequiredService<IOrdersReadonlyRepository>();
         
         return await ordersRepository.GetOrderAsync(id, cancellationToken);

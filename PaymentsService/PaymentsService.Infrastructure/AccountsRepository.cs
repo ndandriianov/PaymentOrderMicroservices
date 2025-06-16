@@ -58,7 +58,7 @@ internal sealed class AccountsRepository(AppDbContext dbContext) : IAccountsRepo
         {
             var existing = await dbContext.Accounts.SingleOrDefaultAsync(a => a.Id == id);
             if (existing is null) throw new ArgumentException($"Account with id {id} does not exist.");
-            if (existing.Balance < amount) throw new InvalidOperationException($"Account with id {id} does not have enough balance.");
+            if (existing.Balance < amount) throw new ArgumentException($"Account with id {id} does not have enough balance.");
             
             existing.Balance -= amount;
 

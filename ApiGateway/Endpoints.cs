@@ -13,28 +13,56 @@ public static class Endpoints
             var client = httpClientFactory.CreateClient("PaymentsService");
             var response = await client.PostAsync($"/api/create-account?id={id}", null);
             return await ToResult(response);
-        });
+        })
+        .WithName("CreateAccount")
+        .WithTags("Payments")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status201Created)
+        .Produces(StatusCodes.Status409Conflict)
+        .Produces(StatusCodes.Status500InternalServerError);
 
+        
         app.MapPost("/api/replenish-account", async (int id, uint amount, HttpContext context, IHttpClientFactory httpClientFactory) =>
         {
             var client = httpClientFactory.CreateClient("PaymentsService");
             var response = await client.PostAsync($"/api/replenish-account?id={id}&amount={amount}", null);
             return await ToResult(response);
-        });
+        })
+        .WithName("ReplenishAccount")
+        .WithTags("Payments")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status400BadRequest)
+        .Produces(StatusCodes.Status404NotFound)
+        .Produces(StatusCodes.Status409Conflict)
+        .Produces(StatusCodes.Status500InternalServerError);
 
+        
         app.MapGet("/api/account-balance/{id:int}", async (int id, IHttpClientFactory httpClientFactory) =>
         {
             var client = httpClientFactory.CreateClient("PaymentsService");
             var response = await client.GetAsync($"/api/account-balance/{id}");
             return await ToResult(response);
-        });
+        })
+        .WithName("GetBalance")
+        .WithTags("Payments")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status404NotFound)
+        .Produces(StatusCodes.Status500InternalServerError);
 
+        
         app.MapGet("/api/accounts", async (IHttpClientFactory httpClientFactory) =>
         {
             var client = httpClientFactory.CreateClient("PaymentsService");
             var response = await client.GetAsync("/api/accounts");
             return await ToResult(response);
-        });
+        })
+        .WithName("GetAccounts")
+        .WithTags("Payments")
+        .WithOpenApi()
+        .Produces(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status500InternalServerError);
 
         return app;
     }
@@ -51,6 +79,7 @@ public static class Endpoints
             return await ToResult(response);
         })
         .WithName("CreateOrder")
+        .WithTags("Orders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status500InternalServerError);
@@ -63,6 +92,7 @@ public static class Endpoints
             return await ToResult(response);
         })
         .WithName("GetOrders")
+        .WithTags("Orders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status500InternalServerError);
@@ -75,6 +105,7 @@ public static class Endpoints
             return await ToResult(response);
         })
         .WithName("GetOrder")
+        .WithTags("Orders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound)
@@ -88,6 +119,7 @@ public static class Endpoints
             return await ToResult(response);
         })
         .WithName("GetOrdersStatuses")
+        .WithTags("Orders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status500InternalServerError);
@@ -100,6 +132,7 @@ public static class Endpoints
             return await ToResult(response);
         })
         .WithName("GetOrdersStatus")
+        .WithTags("Orders")
         .WithOpenApi()
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status404NotFound)

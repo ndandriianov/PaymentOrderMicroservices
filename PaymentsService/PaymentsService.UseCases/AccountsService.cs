@@ -3,11 +3,11 @@ using PaymentsService.Domain;
 
 namespace PaymentsService.UseCases;
 
-public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : IAccountsService
+internal sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : IAccountsService
 {
     public async Task CreateAccountAsync(int id)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         await accountsRepository.AddAsync(new Account(id));
@@ -15,7 +15,7 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
 
     public async Task<bool> ReplenishAccountAsync(int id, uint amount)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         return await accountsRepository.ReplenishAsync(id, amount);
@@ -23,7 +23,7 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
 
     public async Task<uint> GetBalanceAsync(int id)
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         var account = await accountsRepository.GetAccountAsync(id);
@@ -34,7 +34,7 @@ public sealed class AccountsService(IServiceScopeFactory serviceScopeFactory) : 
 
     public async Task<IEnumerable<Account>> GetAccountsAsync()
     {
-        var scope = serviceScopeFactory.CreateScope();
+        using var scope = serviceScopeFactory.CreateScope();
         var accountsRepository = scope.ServiceProvider.GetRequiredService<IAccountsRepository>();
         
         var accounts = await accountsRepository.GetAccountsAsync();

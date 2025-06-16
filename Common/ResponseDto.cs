@@ -1,3 +1,3 @@
 namespace Common;
 
-public record ResponseDto(Guid OrderId, bool Succeed);
+public sealed record ResponseDto(Guid OrderId, bool Succeed);
