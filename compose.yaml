@@ -1,4 +1,18 @@
 ﻿services:
+  # ——————————————————— frontend —————————————————
+  frontend:
+    build:
+      context: ./bhw3frontend
+      args:
+        VITE_API_BASE: http://api-gateway:8000/
+    container_name: frontend
+    environment:
+      - VITE_API_BASE=http://api-gateway:8000/
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+  
   # ———————————————————— DB ———————————————————————
   payments-postgres:
     image: postgres:16

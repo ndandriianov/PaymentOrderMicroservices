@@ -1,0 +1,53 @@
+## macOS
+.DS_Store
+._*
+
+## Rider/IDE
+*.sln.iml
+*.csproj.iws
+*.userprefs
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## NuGet
+packages/
+[Nn]u[Gg]et.exe
+*.nupkg
+
+## MSBuild
+*.csproj.user
+*.vbproj.user
+_ReSharper.*/
+*.ncrunch*
+*.cache
+*.orig
+*.class
+
+## Node/React
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

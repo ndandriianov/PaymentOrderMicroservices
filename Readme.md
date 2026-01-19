@@ -18,6 +18,8 @@
 
 эта ссылка открывает swagger для apigateway
 
+можно открыть frontend по ссылке ```http://localhost:3000```
+
 ## доступные методы:
 
 ### Payments Service
