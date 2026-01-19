@@ -1,97 +1,227 @@
-# Запуск приложения
+# Distributed Payment Processing System
 
-по команде:
+> Микросервисная система обработки заказов и платежей с гарантией exactly-once delivery
 
-```docker compose up --build -d```
+[![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
+[![Apache Kafka](https://img.shields.io/badge/Kafka-7.9.1-231F20?logo=apache-kafka)](https://kafka.apache.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://docs.docker.com/compose/)
 
-# Остановка
+## О проекте
 
-```docker compose down -v``` - если надо очистить бд
+Распределенная система для обработки платежных операций, демонстрирующая современные подходы к разработке надежных микросервисов. Проект реализует сложные паттерны распределенных систем и обеспечивает **консистентность данных** в асинхронной среде.
 
-```docker compose down``` - данные в бд останутся
+### Ключевые особенности
 
+- **Event-Driven Architecture** — асинхронная коммуникация через Apache Kafka
+- **Transactional Outbox/Inbox Pattern** — гарантия exactly-once delivery
+- **Optimistic Concurrency Control** — безопасное параллельное изменение данных
+- **Clean Architecture** — разделение на Domain, UseCases, Infrastructure, Web
+- **API Gateway Pattern** — единая точка входа для клиентов
+- **MVVM на фронтенде** — четкое разделение логики и представления
 
-# Использование приложения
+### Микросервисы
 
-открыть в браузере:
-```http://localhost:8000/swagger/index.html```
+#### 1. **Orders Service**
+Управление заказами и их жизненным циклом
+- Создание заказов
+- Отслеживание статусов (New → Completed/Cancelled)
+- Transactional Outbox для отправки запросов на оплату
 
-эта ссылка открывает swagger для apigateway
+#### 2. **Payments Service**
+Обработка платежных операций
+- Управление счетами пользователей
+- Пополнение и списание средств
+- Transactional Inbox для обработки запросов
+- Optimistic locking для предотвращения race conditions
 
-можно открыть frontend по ссылке ```http://localhost:3000```
+#### 3. **API Gateway**
+Единая точка входа, проксирующая запросы к микросервисам
+- CORS для фронтенда
+- Swagger UI для документации API
+- Reverse proxy для всех эндпоинтов
 
-## доступные методы:
+## Технические решения
+
+### 1. Transactional Outbox Pattern
+
+**Проблема:** как гарантировать отправку сообщения в Kafka при сохранении данных в БД?
+
+**Решение:** в одной транзакции записываются данные + сообщение в таблицу Outbox. Background service читает непрочитанные сообщения и отправляет их в Kafka.
+```
+OrdersService.Infrastructure/SendPaymentRequestOutbox.cs
+```
+
+### 2. Transactional Inbox Pattern
+
+**Проблема:** как обработать сообщение из Kafka ровно один раз?
+
+**Решение:** при получении сообщения оно сохраняется в таблицу Inbox с флагом `IsProcessed = false`. Обработка происходит в транзакции:
+
+```
+PaymentsService.Infrastructure/RequestProcessingService.cs
+```
+
+### 3. FOR UPDATE SKIP LOCKED
+
+**Проблема:** при масштабировании несколько инстансов сервиса могут читать одни и те же записи.
+
+**Решение:** `FOR UPDATE SKIP LOCKED` блокирует строку для обновления, но пропускает уже заблокированные строки. Это предотвращает дубликаты и повышает производительность.
+
+### 4. Optimistic Concurrency Control
+
+**Проблема:** два параллельных запроса пытаются изменить баланс одного счета.
+
+**Решение:** EF Core `[Timestamp]` с автоматическим retry при `DbUpdateConcurrencyException`:
+
+```csharp
+// PaymentsService.Domain/Account.cs
+[Timestamp]
+public byte[]? RowVersion { get; set; }
+
+// PaymentsService.Infrastructure/AccountsRepository.cs
+// При конфликте автоматически перечитывает данные и повторяет операцию
+```
+
+### 5. Clean Architecture
+
+Каждый микросервис структурирован по слоям:
+
+```
+Service/
+├── Domain/          # Доменные модели, без зависимостей
+├── UseCases/        # Бизнес-логика, интерфейсы
+├── Infrastructure/  # Реализация БД, Kafka, Background Services
+└── Web/             # API endpoints, Program.cs
+```
+
+## Быстрый старт
+
+### Требования
+- Docker & Docker Compose
+
+### Запуск
+
+```bash
+# Запуск всех сервисов
+docker compose up --build -d
+
+# Проверка статуса
+docker compose ps
+```
+
+### Доступ
+
+- **Frontend:** http://localhost:3000
+- **API Gateway + Swagger:** http://localhost:8000/swagger/index.html
+- **Payments Service:** http://localhost:5010
+- **Orders Service:** http://localhost:5020
+- **Kafka:** localhost:9092
+
+### Остановка
+
+```bash
+# С сохранением данных
+docker compose down
+
+# С очисткой БД
+docker compose down -v
+```
+
+## API Endpoints
 
 ### Payments Service
 
-```/api/create-account``` - позволяет создать счет с указанным id
-
-```/api/replenish-account``` - позволяет пополнить счет id на amount
-
-```/api/account-balance/{id}``` позволяет посмотреть баланс на счете id
-
-```/api/accounts``` - возвращает данные о всех существующих счетах
+| Метод | Endpoint | Описание |
+|-------|----------|----------|
+| POST | `/api/create-account` | Создать счет с указанным ID |
+| POST | `/api/replenish-account` | Пополнить счет на указанную сумму |
+| GET | `/api/account-balance/{id}` | Получить баланс счета |
+| GET | `/api/accounts` | Список всех счетов |
 
 ### Orders Service
 
-```/api/create-order``` - позволяет создать заказ. параметры получает через json в body.
-параметры: 
-- userId - id счета с которого надо списать деньги
-- amount - сколько денег надо списать со счета
-- description - описание заказа (nullable)
+| Метод | Endpoint | Описание |
+|-------|----------|----------|
+| POST | `/api/create-order` | Создать заказ (JSON: userId, amount, description) |
+| GET | `/api/orders` | Список всех заказов |
+| GET | `/api/orders/{id}` | Получить заказ по ID (Guid) |
+| GET | `/api/orders/statuses` | Список статусов всех заказов |
+| GET | `/api/orders/statuses/{id}` | Статус конкретного заказа |
 
-```/api/orders``` - просмотр всех заказов
+### Пример создания заказа
 
-```/api/orders/{id}``` - просмотр заказа по id (Guid)
+```json
+POST /api/create-order
+{
+  "userId": 1,
+  "amount": 1000,
+  "description": "Оплата подписки"
+}
+```
 
-```/api/orders/statuses``` - возвращает список: {id заказа, статус заказа}
+**Бизнес-логика:**
+- Если на счете недостаточно средств → статус `Cancelled`
+- Если счет не существует → статус `Cancelled`
+- При успешной оплате → статус `Completed`
+- Баланс не может быть отрицательным
 
-```/api/orders/statuses/{id}``` - возвращает статуc заказа (id: Guid)
+## Процесс обработки заказа
 
-## Указания по использованию
+```
+1. OrdersService.CreateOrderAsync()
+   ↓ Транзакция: Orders + PaymentRequestOutbox
+   
+2. RequestSender (Background Service)
+   ↓ Читает Outbox → Отправляет в Kafka
+   
+3. PaymentsService.RequestConsumer
+   ↓ Получает из Kafka → Сохраняет в PaymentRequestInbox
+   
+4. RequestProcessingService (Background Service)
+   ↓ Читает Inbox → Обрабатывает → Записывает в ResponseOutbox
+   ↓ Все в одной транзакции с retry при concurrency
+   
+5. ResponseSender (Background Service)
+   ↓ Читает ResponseOutbox → Отправляет в Kafka
+   
+6. OrdersService.ResponseConsumer
+   ↓ Получает результат → Обновляет статус заказа
+```
 
-баланс на счете не может быть отрицательным
+## Тестирование
 
-если на счете недостаточно средств либо счета ч указанным id не существует то заказ получит
-статус cancelled
+Проект включает тесты:
 
+```bash
+dotnet test Tests/Tests.csproj
+```
 
-# Особенности реализации
+**Покрытие:**
+- `AccountsRepositoryTests` — тесты репозитория счетов
+- `AccountsServiceTests` — тесты бизнес-логики
+- `OrdersReadonlyRepositoryTests` — тесты чтения заказов
 
-Асинхронная операция производится по предложенной в задании схеме. Exactly once достигается
-за счет применения паттернов Transactional Inbox и Outbox, а также уникальных идентификаторов
+## Технологический стек
 
-Операция проходит следующим образом:
+### Backend
+- **.NET 9** — основной фреймворк
+- **ASP.NET Core** — веб-фреймворк, минимальные API
+- **Entity Framework Core** — ORM с миграциями
+- **PostgreSQL** — основная БД для каждого сервиса
+- **Apache Kafka** — брокер сообщений
+- **Confluent.Kafka** — .NET клиент для Kafka
+- **xUnit** — тестирование
 
-1) В ```OrderService.cs``` вызывается ```CreateOrderAsync```
+### Frontend
+- **React** — UI библиотека
+- **TypeScript** — типобезопасность
+- **Material-UI** — компоненты
+- **Vite** — сборщик и dev server
+- **MVVM Pattern** — архитектура фронтенда
 
-2) В ```SendPaymentRequestOutbox.cs``` вызывается  ```CreateOrderAsync```, в рамках одной
-транзакции в бд записываются данные о заказе (в таблицу Orders) и dto с данными о
-заказе(в таблицу PaymentRequestOutboxes). Это гарантирует что при создании заказа также
-создастся и запрос на оплату, исключая при это возможность дубликатов
-
-3) BackgroundService ```RequestSender``` отслеживает новые записи в бд, при их появлении
-транзакционно отправляет сообщение через Kafka
-
-4) В ```PaymentsService``` класс ```RequestConsumer``` реализует transactional inbox - часть 1
-
-5) ```RequestProcessingService``` в рамках одной транзакции читает запрос из бд и обрабатывает его.
-Изменения баланса на счете производится с помощью ```AccountsRepository```. Транзакция при этом не прерывается,
-так как действия происходят в рамках одного dbcontext. Если удалось обработать запрос, то он помечается как
-processed, в outbox записывается результат все еще в рамках одной транзакции
-
-6) BackgroundService ```RequestSender``` отслеживает новые записи (outbox с результатом обработки)
-в бд, при их появлении транзакционно отправляет сообщение через Kafka
-
-7) ```ResponseConsumer``` принимает результаты обработки и изменяет статусы заказов в бд.
-Transactional inbox не применяется, так как изменения идемпотенты 
-
-
-При чтении из бд используется ```FOR UPDATE SKIP LOCKED``` для того чтобы в случае появлении
-нескольких инстансов сервиса они не читали из базы одинаковые запросы. Это нужно для
-избежания дубликатов и повышения производительности
-
-Безопасность изменения баланса на счетах достигается за счет ```[Timestamp] public byte[]? RowVersion { get; set; }```.
-При попытке перезаписать данные происходит сравнение состояния при чтении и текущего. При несовпадении
-выбрасывается исключение ```DbUpdateConcurrencyException```, после его ```AccountsRepository```
-повторяет попытку: заново читает, данные изменяет, пытается перезаписать
+### DevOps
+- **Docker** — контейнеризация
+- **Docker Compose** — оркестрация
+- **Zookeeper** — координация Kafka
